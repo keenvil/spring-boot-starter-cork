@@ -4,3 +4,4 @@ com.keenvil.cork.jwt.JwtAutoConfiguration
 com.keenvil.cork.totp.TotpAutoConfiguration
 com.keenvil.cork.mongo.MongoCompatAutoConfiguration
 com.keenvil.cork.openapi.OpenApiAutoConfiguration
+com.keenvil.cork.security.backoffice.BackofficePermissionAutoConfiguration

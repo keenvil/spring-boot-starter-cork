@@ -268,4 +268,26 @@ public class KeenvilApiException extends KeenvilException {
       super(message, throwable);
     }
   }
+
+  /**
+   * Thrown when a dependency needed to decide the request is not available (for example, the
+   * backoffice permissions of community-api with nothing cached). Answered as 503 so the caller
+   * retries instead of reading it as a denial.
+   */
+  public static class ServiceUnavailable extends KeenvilApiException {
+
+    private static final long serialVersionUID = 1L;
+
+    public ServiceUnavailable(final String message) {
+      super(message);
+    }
+
+    public ServiceUnavailable(final String message, final String code) {
+      super(message, code);
+    }
+
+    public ServiceUnavailable(final String message, final Throwable throwable) {
+      super(message, throwable);
+    }
+  }
 }
