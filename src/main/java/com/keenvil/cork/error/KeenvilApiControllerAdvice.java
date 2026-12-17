@@ -34,6 +34,7 @@ import com.keenvil.cork.error.KeenvilApiException.InvalidResourceState;
 import com.keenvil.cork.jwt.JwtInvalidTokenException;
 import com.keenvil.cork.error.KeenvilApiException.ResourceAlreadyExists;
 import com.keenvil.cork.error.KeenvilApiException.ResourceNotFound;
+import com.keenvil.cork.error.KeenvilApiException.ServiceUnavailable;
 import com.keenvil.cork.error.KeenvilBusinessException.ValidationError;
 
 /**
@@ -245,6 +246,28 @@ public class KeenvilApiControllerAdvice {
     logError(error);
     return ResponseEntity
         .status(HttpStatus.FORBIDDEN)
+        .body(errors);
+  }
+
+  @ExceptionHandler(ServiceUnavailable.class)
+  @ResponseBody ResponseEntity<List<KeenvilApiError>> handleServiceUnavailable(
+      final HttpServletRequest request,
+      final ServiceUnavailable exception) {
+    List<KeenvilApiError> errors = new ArrayList<>();
+    KeenvilApiError error = new KeenvilApiErrorBuilder()
+        .code(StringUtils.isNotEmpty(exception.getCode()) ? exception.getCode() : "serviceUnavailable")
+        .httpStatus(HttpStatus.SERVICE_UNAVAILABLE.value())
+        .title("Service Unavailable")
+        .detail(exception.getMessage())
+        .module(name)
+        .request(request)
+        .source(exception)
+        .build();
+    errors.add(error);
+
+    logError(error);
+    return ResponseEntity
+        .status(HttpStatus.SERVICE_UNAVAILABLE)
         .body(errors);
   }
 

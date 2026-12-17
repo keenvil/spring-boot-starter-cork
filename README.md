@@ -105,6 +105,7 @@ topic, not by layer (the layered standard applies to services).
 | `multitenancy` | `@EnableMultitenancy`, tenant resolution (`UrlPathVariableCommunityResolver`, `RequestAttributeCommunityResolver`), Liquibase per tenant, task decorator |
 | `jwt` | `@EnableJwtSecurity`, filter, `JwtService`, `JwtUser`, `@JwtLoggedUser` |
 | `security` | `KeenvilWebSecurityConfigurerAdapter`, role annotations, QR |
+| `security.backoffice` | `@HasBackofficePermission`: backoffice keys (`CB_*`) of ADMIN and ASSISTANT, asked to community-api (5.2.0) |
 | `error` | `KeenvilApiException` and the common controller advice |
 | `totp`, `validation`, `converter`, `data`, `date`, `internationalization` | Small shared utilities |
 | `mongo` | Opt-in Mongo compatibility (`keenvil.mongo.compat.enabled=true`) |
@@ -169,6 +170,23 @@ The customizers also apply to a service that keeps its own `OpenAPI` bean. `@Jwt
 `@LoggedIndividual` parameters are hidden (cork injects them); other server-injected types or annotations go in
 `keenvil.openapi.ignored-parameter-types` (fully qualified names). The `/c/{id}` path variable gets a default
 description, and "in the community of the URL" is added to the roles only when the path has that `{id}`.
+
+## Backoffice permissions (5.2.0)
+
+`@HasBackofficePermission("CB_UNITS_MANAGE")` (method or class; several keys = any of them) checks the backoffice
+keys of the session in the community of the URL. Spec: ARQUITECTURA_ANALISIS.md, "Perfil ASSISTANT y permisos por
+módulo".
+
+* `orRoles = {"GUARD"}`: those roles pass as today, without a key.
+* ADMIN passes without asking community-api (`keenvil.backoffice-permissions.enforce-admins=false`, default). With
+  `true`, a restricted ADMIN (`CB_ADMIN_RESTRICTED`) of a community with `permissions_enforcement_enabled` needs the key.
+* ASSISTANT is always checked. `X_MANAGE` implies `X_VIEW`, as `IMPLIED` in castleblack.
+* The keys come from community-api `GET /c/{id}/internal/permissions/{accountId}` (service credential
+  `keenvil.service-auth.name`/`token`), cached `keenvil.backoffice-permissions.cache-ttl` (60s). Without an answer and
+  without cache: 503 (`serviceUnavailable`, code `permissionsUnavailable`). Denied: 403 `missingPermission`.
+* Metric `keenvil.backoffice.permission{result,reason}`. Turn everything off with
+  `keenvil.backoffice-permissions.enabled=false`. URL: `keenvil.backoffice-permissions.community-url`, by default
+  built from `community.hostname`, `services.discovery.*` and `community.context`.
 
 ## Releasing
 
